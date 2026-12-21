@@ -288,9 +288,10 @@ ssh/
     │                            Creates ~/.config/krb5.conf with CERN realm
     │                            settings on first run if not already present.
     ├── setup_nersc_key.sh       Obtains an sshproxy certificate (~24h).
-    │                            Downloads the sshproxy binary on first run,
-    │                            auto-detecting OS and architecture from the
-    │                            NERSC portal.
+    │                            Installs the sshproxy binary for your OS and
+    │                            architecture from the NERSC portal, and
+    │                            replaces it when it is outdated or macOS
+    │                            rejects its signature.
     ├── setup_lrc_key.sh         Obtains an SSH certificate via request_cert.sh
     │                            (~12h). Clones lbnl-science-it/lrc-scripts on
     │                            first run; pulls updates on subsequent runs.
@@ -314,7 +315,7 @@ ssh/
 | Facility | Requirement |
 |----------|-------------|
 | lxplus   | Kerberos client (`kinit`, `klist`) — pre-installed on macOS; `krb5-user` on Debian/Ubuntu; [MIT Kerberos for Windows](https://web.mit.edu/kerberos/dist/) on Windows |
-| NERSC    | `curl` — `sshproxy` binary is auto-downloaded on first run |
+| NERSC    | `curl` — `sshproxy` binary is auto-downloaded on first run and updated on later runs; installing it on macOS needs `sudo` |
 | LRC      | `git` — `lrc-scripts` repo is auto-cloned on first run |
 | S3DF     | `ssh-keygen` — standard, pre-installed everywhere |
 | ALCF     | An ALCF account with a [MobilePASS+ token](https://docs.alcf.anl.gov/account-project-management/accounts-and-access/logging-in-with-tokens/) |
@@ -383,6 +384,12 @@ ssh-remote-auth --host polaris  # shared connection, one MobilePASS+ passcode
 Usernames are auto-resolved from the SSH config installed in step 2.
 Pass `-u <username>` to override (e.g. for a secondary account at the
 same facility — see [Username auto-resolution](#username-auto-resolution)).
+
+> **NERSC note:** each run compares the installed `sshproxy` with the
+> version on the NERSC portal and installs the newer one. If the update
+> fails, the installed version is used. macOS reports `sshproxy` as
+> malware when its signing certificate has been revoked;
+> `ssh-remote-auth --host nersc` then replaces it with the current release.
 
 > **S3DF note:** after running, upload the printed public key at
 > <https://s3df-sshkeys.slac.stanford.edu> to activate it.
